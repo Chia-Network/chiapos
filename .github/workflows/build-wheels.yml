@@ -130,9 +130,9 @@ jobs:
         python-version: ${{ matrix.python.major-dot-minor }}
         mirror: https://raw.githubusercontent.com/riseproject-dev/python-versions/main
 
-    - name: Install pipx
+    - name: Install cibuildwheel
       run: |
-        pip install pipx
+        pip install 'cibuildwheel==4.3.1'
 
     - name: Get Windows Bladebit Harvester Artifact
       if: runner.os == 'Windows'
@@ -150,7 +150,7 @@ jobs:
         CIBW_MANYLINUX_RISCV64_IMAGE: manylinux_2_39
         CIBW_ARCHS_MACOS: ${{ matrix.os.cibw-archs-macos[matrix.arch.matrix] }}
       run:
-        pipx run --spec='cibuildwheel==4.3.1' cibuildwheel --output-dir dist 2>&1
+        python -m cibuildwheel --output-dir dist 2>&1
 
     - name: Upload artifacts
       uses: actions/upload-artifact@v7

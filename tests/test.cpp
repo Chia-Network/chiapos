@@ -1089,7 +1089,13 @@ TEST_CASE("BufferedDisk")
 
     // don't go all the way down to 0, every backwards read cursor movement will
     // print a warning
-    for (uint32_t i = num_test_entries - 1; i > num_test_entries / 2 + 200; --i) {
+    for (uint32_t i = num_test_entries - 1; i > num_test_entries - 100000; --i) {
+        auto const val = *reinterpret_cast<std::uint32_t const*>(bd.Read(i * 4, 4));
+        CHECK(i == val);
+    }
+
+    // a few reads behind the read buffer exercise the backwards-read fallback
+    for (uint32_t const i : {num_test_entries - 500000, num_test_entries - 1000000, 1}) {
         auto const val = *reinterpret_cast<std::uint32_t const*>(bd.Read(i * 4, 4));
         CHECK(i == val);
     }
