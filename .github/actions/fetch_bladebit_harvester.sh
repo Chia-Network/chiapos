@@ -87,7 +87,16 @@ fi
 dst_dir="libs/green_reaper"
 mkdir -p "${dst_dir}"
 if [[ "${artifact_ext}" == "zip" ]]; then
-  unzip -d "${dst_dir}" "${artifact_name}"
+  if command -v unzip >/dev/null 2>&1; then
+    unzip -d "${dst_dir}" "${artifact_name}"
+  elif python3 -c 'import zipfile' >/dev/null 2>&1; then
+    python3 -m zipfile -e "${artifact_name}" "${dst_dir}"
+  elif python -c 'import zipfile' >/dev/null 2>&1; then
+    python -m zipfile -e "${artifact_name}" "${dst_dir}"
+  else
+    echo >&2 "Neither unzip nor python is available to extract ${artifact_name}"
+    exit 1
+  fi
 else
   pushd "${dst_dir}"
   tar -xzvf "../../${artifact_name}"

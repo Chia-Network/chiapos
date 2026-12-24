@@ -100,9 +100,9 @@ jobs:
       with:
         python-version: ${{ matrix.python.major-dot-minor }}
 
-    - name: Install pipx
+    - name: Install cibuildwheel
       run: |
-        pip install pipx
+        pip install 'cibuildwheel==4.3.1'
 
     - name: Get Windows Bladebit Harvester Artifact
       if: runner.os == 'Windows'
@@ -119,7 +119,7 @@ jobs:
         CIBW_MANYLINUX_X86_64_IMAGE: ${{ matrix.python.manylinux }}
         CIBW_ARCHS_MACOS: ${{ matrix.os.cibw-archs-macos[matrix.arch.matrix] }}
       run:
-        pipx run --spec='cibuildwheel==4.3.1' cibuildwheel --output-dir dist 2>&1
+        python -m cibuildwheel --output-dir dist 2>&1
 
     - name: Upload artifacts
       uses: actions/upload-artifact@v7
